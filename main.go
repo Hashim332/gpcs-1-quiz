@@ -56,10 +56,21 @@ func getFlags() string {
 
 func main() {
 	quizName := getFlags()
-	fmt.Println(quizName)
+	// fmt.Println(quizName)
 	questionMap := buildMapFromCSV(quizName)
+	var userAns string
+	var correctAns int
 
+	fmt.Println("\n")
+	fmt.Println("     QUIZ GAME: \n \n")
 	for k, v := range questionMap {
-		fmt.Println(k, v)
+		fmt.Println(k)
+		fmt.Printf("Enter your answer: ")
+		fmt.Scan(&userAns)
+		fmt.Printf("\n")
+		if userAns == v {
+			correctAns++
+		}
 	}
+	fmt.Println("You got", correctAns, "out of", len(questionMap), "correct" )
 }
