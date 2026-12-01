@@ -42,53 +42,46 @@ func getFlags() (string, int) {
 	return *quizName, *quizTimer
 }
 
-func statusUpdate() string { return "" }
+func endQuiz(correctAns int, quizLength int, quitQuiz chan bool) func() {
+	return func() {
+		fmt.Println("\nQuiz over! You got", correctAns, "out of", quizLength, "correct")
+		quitQuiz <- true
+	}
+}
 
 func main() {
 	quizName, quizTimer := getFlags()
 	questionMap := buildMapFromCSV(quizName)
 	var userAns string
 	var correctAns int
+	quizLength := len(questionMap)
+	quitQuiz := make(chan bool)
 
 	fmt.Println("\n")
 	fmt.Println("     QUIZ GAME: \n \n")
-
-	// how I think I can setup an inline timer:
-	// time remaining below question statement
-	// use /r to update the timer 
-	// in next loop iteration,
-	
-	// set up ticker channel
-	ticker := time.NewTicker(time.Second)
-	defer ticker.Stop() // defer its stop
-	done := make(chan bool)
-	go func () {
-		time.Sleep(time.Duration(quizTimer) * time.Second)
-		done <- true
-	}()
+	fmt.Println("Time to complete quiz:", quizTimer)
+	fmt.Println("Press a key to get started")
+	fmt.Scanln()
+	time.AfterFunc(time.Duration(quizTimer) * time.Second, endQuiz(correctAns, quizLength, quitQuiz))
 
 	for k, v := range questionMap {
 		fmt.Println(k)
-		for {
-			select {
-			case <- done: 
-				fmt.Println("Done!")
-				return
-
-			case t := <- ticker.C:
-				fmt.Println("Current time %d",  t)
-				}
-			}
 
 		fmt.Printf("Enter your answer: ")
 		fmt.Scan(&userAns)
 		fmt.Printf("\n")
 		
-
 		if userAns == v {
 			correctAns++
 		}
 	}
-
-	fmt.Println("You got", correctAns, "out of", len(questionMap), "correct" )
-}
+	
+	for {
+		select {
+			case <- quitQuiz:
+				fmt.Println("You got", correctAns, "out of", quizLength, "correct" )
+				os.Exit(0)
+			}
+    }
+	
+	}
